@@ -1,11 +1,13 @@
 package config
 
 import (
+	"context"
 	"flag"
-	"gopkg.in/yaml.v3"
 	"ledger/src/cfgtypes"
-	"ledger/src/slog"
+	"ledger/src/zlog"
 	"os"
+
+	"gopkg.in/yaml.v3"
 )
 
 // FlagArgs represents the command-line arguments for the application.
@@ -43,13 +45,13 @@ func Initializer() {
 }
 
 // InitConfig 初始化配置
-func InitConfig() *cfgtypes.Config {
-	klog := slog.FromContext(nil)
-	klog.Info("Read configuration file: ", *configPath)
+func InitConfig(ctx context.Context) *cfgtypes.Config {
+	klog := zlog.FromCtx(ctx)
+	klog.Infof("Read configuration file: %s", *configPath)
 
 	configData, err := os.ReadFile(*configPath)
 	if err != nil {
-		klog.Error("Failed to read the configuration file: ", err)
+		klog.Errorf("Failed to read the configuration file: %v", err)
 		os.Exit(1)
 	}
 
